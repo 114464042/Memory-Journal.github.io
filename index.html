@@ -357,3 +357,162 @@
         { id: 'ticket', icon: '🎫', name: '皺摺的舊車票', desc: '夾在筆記本裡的一張橘色硬票', next: 'branch_ticket' },
         { id: 'photo', icon: '📷', name: '拍立得照片', desc: '去年秋天在陽明山拍的合照', next: 'branch_photo' },
         { id: 'bento', icon: '🍱', name: '微溫的便當盒', desc: '剛才在北車月台順手買的鐵路便當', next: 'branch_bento' }
+      ],
+choices: [
+{ text: '收拾好隨身物品，走到車門邊準備下車', next: 'chapter2_crossroad' }
+]
+},
+chapter2_sleep: {
+tag: '23:42 淺眠的夢境',
+time: '23:42 列車行駛中',
+text: [
+'你靠著車窗微微闔眼，車廂的冷氣吹得剛剛好。在半夢半醒之間，你彷彿又聽見小時候家裡廚房傳來的抽油煙機聲音，還有電鍋跳起來「咔」的一聲。',
+'廣播響起：「下一站，終點站。」你睜開眼，發現車窗外已經能看見小鎮熟悉的陸橋燈光。'
+],
+choices: [
+{ text: '背起背包走向車門', next: 'chapter2_crossroad' }
+]
+},
+// --- 終章分歧判斷 ---
+chapter2_crossroad: {
+tag: '終章｜23:56 抵達終點站',
+time: '23:56 抵達終點站',
+text: [
+'車門開啟，深夜的晚風迎面吹來，帶著一點青草與露水的氣息，跟台北盆地裡悶熱的空氣完全不同。',
+'你走上月台天橋，看著出口處那盞微微閃爍的日光燈，心裡忽然浮現一個念頭——'
+],
+choices: [
+{ text: '走出車站剪票口，看看誰在外面等著', next: 'evaluate_ending' }
+]
+},
+// --- 結局們 ---
+ending_warm: {
+tag: '結局 A｜燈火通明的歸途（True Ending）',
+time: '00:05 深夜小鎮',
+text: [
+'你刷卡走出剪票口，一眼就看見車站外的便利商店門口，站著幾個熟悉的身影——阿哲正拿著兩罐熱飲朝你揮手，而馬路對面，爸爸的舊轎車也閃了兩下雙黃燈。',
+'這趟從台北出發的末班車雖然花了不少時間，但你一路上拾起的那些微小的善意與記憶，像拼圖一樣把疲憊的自己重新拼回了完整的模樣。',
+'「走吧，回家吃宵夜了。」深夜的風很涼，但你知道，這個週末你會睡得非常安穩。'
+],
+choices: [
+{ text: '🔄 重新搭乘這班深夜列車（探索其他道具分支）', next: 'restart' }
+]
+},
+ending_quiet: {
+tag: '結局 B｜安靜的夜風（Normal Ending）',
+time: '00:05 深夜小鎮',
+text: [
+'走出車站時，街道已經安靜下來，只有幾盞橘黃色的路燈沿著人行道一路延伸向家的方向。',
+'你戴上耳機，沿著熟悉的小路慢慢往家走。雖然沒有什麼驚天動地的大事發生，但離開了喧囂的台北，連呼吸都變得輕鬆許多。',
+'推開家門時，客廳留了一盞小夜燈，電鍋裡還溫著一碗湯。有些陪伴不需要言語，它一直都在原地等你回來。'
+],
+choices: [
+{ text: '🔄 重新搭乘這班深夜列車（解鎖更多記憶碎片）', next: 'restart' }
+]
+}
+};
+// 輔助函式
+function addMemory(name) {
+if (!state.memoriesUnlocked.includes(name)) {
+state.memoriesUnlocked.push(name);
+}
+}
+function renderScene(sceneId) {
+if (sceneId === 'restart') {
+state.memoriesUnlocked = [];
+state.warmth = 0;
+return renderScene('start');
+}
+if (sceneId === 'evaluate_ending') {
+return renderScene(state.warmth >= 3 ? 'ending_warm' : 'ending_quiet');
+}
+const scene = scenes[sceneId];
+state.currentScene = sceneId;
+if (scene.onEnter) scene.onEnter();
+document.getElementById('time-display').textContent = scene.time;
+const storyArea = document.getElementById('story-area');
+let html = <div class="chapter-tag">${scene.tag}</div><div class="story-text">;
+scene.text.forEach(p => {
+html += p.startsWith('<div') ? p : <p>${p}</p>;
+});
+html += </div>;
+// 渲染道具卡片
+if (scene.items) {
+html += <div class="items-grid">;
+scene.items.forEach(item => {
+html +=  <div class="item-card" onclick="renderScene('${item.next}')"> <span class="item-icon">${item.icon}</span> <div class="item-name">${item.name}</div> <div class="item-desc">${item.desc}</div> </div>;
+});
+html += </div>;
+}
+// 渲染互動拼圖
+if (scene.puzzle) {
+html +=  <div id="puzzle-container"> <div style="font-weight:bold; color:var(--accent); margin-bottom:8px;">🧩 ${scene.puzzle.title}</div> <div style="font-size:0.85rem; color:var(--text-muted);">點擊任意兩塊碎片交換位置，將編號 1～9 依序排好</div> <div class="puzzle-grid" id="puzzle-grid"></div> </div>;
+}
+storyArea.innerHTML = html;
+if (scene.puzzle) {
+initPuzzle(scene.puzzle);
+}
+// 渲染選項按鈕
+const choicesArea = document.getElementById('choices-area');
+choicesArea.innerHTML = '';
+scene.choices.forEach(choice => {
+const btn = document.createElement('button');
+btn.className = 'choice-btn';
+btn.textContent = choice.text;
+btn.onclick = () => renderScene(choice.next);
+choicesArea.appendChild(btn);
+});
+// 更新狀態列
+const statusBar = document.getElementById('status-bar');
+statusBar.innerHTML = <span class="badge">✨ 溫暖值：${state.warmth}</span> <span class="badge">🧩 已拾起記憶：${state.memoriesUnlocked.length > 0 ? state.memoriesUnlocked.join('、') : '尚未探索'}</span>;
+}
+// 3x3 交換拼圖邏輯
+function initPuzzle(puzzleConfig) {
+const grid = document.getElementById('puzzle-grid');
+let order =;
+// 簡單打亂確保可解且不直接完成
+do {
+order.sort(() => Math.random() - 0.5);
+} while (order.every((val, idx) => val === idx));
+let selectedIdx = null;
+function draw() {
+grid.innerHTML = '';
+order.forEach((pieceId, currentPos) => {
+const div = document.createElement('div');
+div.className = 'puzzle-piece' + (selectedIdx === currentPos ? ' selected' : '');
+div.style.backgroundColor = puzzleConfig.colors[pieceId];
+div.innerHTML = <div style="text-align:center;"><div style="font-size:0.75rem; opacity:0.8;">${pieceId + 1}</div><div>${puzzleConfig.labels[pieceId]}</div></div>;
+div.onclick = () => {
+if (selectedIdx === null) {
+selectedIdx = currentPos;
+draw();
+} else if (selectedIdx === currentPos) {
+selectedIdx = null;
+draw();
+} else {
+// 交換位置
+[order[selectedIdx], order[currentPos]] = [order[currentPos], order[selectedIdx]];
+selectedIdx = null;
+draw();
+// 檢查是否完成
+if (order.every((val, idx) => val === idx)) {
+setTimeout(() => renderScene(puzzleConfig.nextScene), 400);
+}
+}
+};
+grid.appendChild(div);
+});
+}
+draw();
+}
+// 啟動遊戲
+renderScene('start');
+
+### 怎麼自己擴充劇情（只要改 `scenes` 區塊）
+這份程式碼把「遊戲引擎」跟「劇本資料」分開了。之後如果你想把劇情拉長到 10 分鐘以上，只需要在 `<script>` 裡的 `const scenes = { ... }` 照著格式往下貼新的節點：
+* **`text`**：放每一段文字，陣列裡一個字串就是一個段落。
+* **`items`**：放可點擊的小道具卡片，設定 `next` 就能跳進專屬支線。
+* **`puzzle`**：任何節點只要加上 `puzzle` 屬性，就會自動生成一個拼圖小遊戲，拼完自動跳轉到 `nextScene`。
+* **`warmth`**：透過 `state.warmth += 2` 累計數值，最後在 `evaluate_ending` 決定進入哪種結局（你也可以自己加第三種 BE 或隱藏結局）。
+
+<FollowUp>
