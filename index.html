@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memory Journal — Release One</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #fffdf9;
+      --surface-soft: #efeae1;
+      --text: #2c2a29;
+      --muted: #66615d;
+      --accent: #5a6d63;
+      --accent-soft: #e3ece7;
+      --border: #dfd8cc;
+      --warn-bg: #fbf2e6;
+      --warn-text: #7c4d12;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 56px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    nav.site-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-link {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .nav-link.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .page-section {
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .card-sub {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      background: var(--surface-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: var(--text);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    select,
+    input[type="search"],
+    button {
+      font: inherit;
+      border-radius: 8px;
+    }
+
+    select,
+    input[type="search"] {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    input[type="search"] {
+      min-width: 190px;
+    }
+
+    button,
+    a.btn-link {
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .toggle-btn {
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .toggle-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .primary-btn,
+    a.primary-link {
+      padding: 8px 14px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 500;
+      font-size: 0.92rem;
+    }
+
+    .secondary-btn,
+    a.secondary-link {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .story-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 16px;
+    }
+
+    .mementos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .memento-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .memento-btn.placed {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .memento-status {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .reflection-box {
+      background: var(--surface-soft);
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin: 14px 0;
+      font-style: italic;
+    }
+
+    .notice {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin: 12px 0;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .closing-note {
+      font-size: 1.05rem;
+      color: var(--text);
+      margin: 12px 0 16px;
+    }
+
+    footer.page-footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    footer.page-footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Memory Journal — Release One</h1>
+      <p class="subtitle">Calm stories for tired nights</p>
+      <nav class="site-nav" aria-label="Primary pages">
+        <a id="nav-home" class="nav-link" href="#/home">Homepage</a>
+        <a id="nav-filter" class="nav-link" href="#/filter">Filter page</a>
+        <a id="nav-content" class="nav-link" href="#/content/MJ01">Content page</a>
+        <a id="nav-section" class="nav-link" href="#/section">Section page</a>
+      </nav>
+    </header>
+
+    <main id="app"></main>
+
+    <footer class="page-footer" aria-label="Cross-page links">
+      <span>Pages:</span>
+      <a href="#/home">Homepage</a>
+      <a href="#/filter">Filter page</a>
+      <a href="#/content/MJ01">Content page (MJ01)</a>
+      <a href="#/section">Section page</a>
+    </footer>
+  </div>
+
+  <script>
+    const RAW_CSV = `story_id,title,duration_min,mood,story_origin,memento_1,memento_2,reflection,closing_note
+MJ01,Late Train From Taipei,15,calm,Adapted from real life submission,Faded train ticket,Handwritten station note,Leaving late does not mean falling behind.,Put the phone down when you are ready and rest well.
+MJ02,Postcard From the Coast,18,calm,Adapted from real life submission,Salt-stained postcard,Shell key ring,Quiet sea air clears what noisy rooms crowd.,Let tonight be slow and unhurried.
+MJ03,The Last Lamp on the Desk,12,calm,Adapted from real life submission,Cold mug of tea,Folded sticky note,Closing the laptop is allowed even when tasks remain.,You have done enough for today.
+MJ04,Rain on the Balcony,20,reflective,Adapted from real life submission,Wet umbrella tag,Old cassette tape,Some doubts settle just by waiting through the rain.,Breathe gently before turning off the light.
+MJ05,Sunday Morning Bakery,16,calm,Adapted from real life submission,Paper bread bag,Receipt with a doodle,Small warm habits can anchor a heavy week.,Take a quiet breath into tomorrow.
+MJ06,A Letter Left Unsent,24,reflective,Adapted from real life submission,Stamped envelope,Pressed ginkgo leaf,Not every goodbye needs a dramatic speech.,Carry only what feels light tonight.
+MJ07,Night Shift Bus Stop,14,calm,Adapted from real life submission,Bus pass card,Earphone pouch,A ten-minute pause can separate work from home.,Rest your eyes whenever you feel ready.
+MJ08,Moving Boxes in Spring,22,reflective,Adapted from real life submission,Tape roll,Small ceramic cup,Starting over can be quiet and steady.,May your sleep be calm and deep.`;
+
+    function parseSampleCSV(csvText) {
+      const lines = csvText.trim().split("\n");
+      const headers = lines[0].split(",");
+      return lines.slice(1).map((line) => {
+        const values = line.split(",");
+        const row = {};
+        headers.forEach((h, idx) => {
+          row[h.trim()] = (values[idx] || "").trim();
+        });
+        row.duration_min = Number(row.duration_min);
+        return row;
+      });
+    }
+
+    const stories = parseSampleCSV(RAW_CSV);
+
+    const state = {
+      routePage: "home", // "home" | "filter" | "content" | "section"
+      moodFilter: "All", // "All" | "calm" | "reflective"
+      under20Only: false,
+      searchQuery: "",
+      activeStoryId: "MJ01",
+      placedMementos: { m1: false, m2: false },
+      warningMessage: "",
+      chapterFinished: false
+    };
+
+    function parseHash() {
+      const hash = window.location.hash || "#/home";
+      const clean = hash.replace(/^#/, "");
+      const parts = clean.split("/").filter(Boolean);
+      const page = parts[0] || "home";
+
+      if (page === "content") {
+        const targetId = parts[1] || state.activeStoryId || "MJ01";
+        if (state.activeStoryId !== targetId) {
+          state.placedMementos = { m1: false, m2: false };
+          state.warningMessage = "";
+          state.chapterFinished = false;
+        }
+        state.activeStoryId = targetId;
+        state.routePage = "content";
+      } else if (page === "filter" || page === "section" || page === "home") {
+        state.routePage = page;
+      } else {
+        state.routePage = "home";
+      }
+    }
+
+    function navigateTo(hashPath) {
+      window.location.hash = hashPath;
+    }
+
+    function getFilteredStories() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return stories.filter((story) => {
+        const moodOk = state.moodFilter === "All" || story.mood === state.moodFilter;
+        const lengthOk = !state.under20Only || story.duration_min <= 20;
+        const searchOk =
+          !q ||
+          story.title.toLowerCase().includes(q) ||
+          story.memento_1.toLowerCase().includes(q) ||
+          story.memento_2.toLowerCase().includes(q) ||
+          story.mood.toLowerCase().includes(q);
+        return moodOk && lengthOk && searchOk;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateNavActive() {
+      ["home", "filter", "content", "section"].forEach((p) => {
+        const el = document.getElementById(`nav-${p}`);
+        if (el) {
+          el.classList.toggle("active", state.routePage === p);
+        }
+      });
+    }
+
+    function renderHomePage(app) {
+      app.innerHTML = `
+        <section class="page-section" aria-label="Homepage">
+          <article class="card">
+            <h2 class="card-title">A quiet wind-down after a long day</h2>
+            <p class="card-sub">
+              Designed for tired nights around 10:30 PM when you want a calm, real-life story chapter under 20 minutes with zero timers, zero rankings, and no forum drama.
+            </p>
+            <div class="actions">
+              <a class="btn-link primary-link" href="#/filter">Go to Filter page</a>
+              <a class="btn-link secondary-link" href="#/content/MJ01">Open first story (MJ01)</a>
+              <a class="btn-link secondary-link" href="#/section">Browse Section page</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3 class="card-title">Featured chapter in sample data</h3>
+            <div class="meta">
+              <span class="badge">calm</span>
+              <span>15 min</span>
+              <span>Adapted from real life submission</span>
+            </div>
+            <p class="card-sub">
+              Start with <strong>Late Train From Taipei</strong> and tap its two memory mementos at your own pace.
+            </p>
+            <a class="btn-link secondary-link" href="#/content/MJ01">Read &amp; piece MJ01</a>
+          </article>
+        </section>
+      `;
+    }
+
+    function renderFilterPage(app) {
+      const filtered = getFilteredStories();
+      app.innerHTML = `
+        <section class="page-section" aria-label="Filter page">
+          <section class="filters" aria-label="Story search and filters">
+            <div class="filter-group">
+              <label for="searchInput">Search:</label>
+              <input
+                id="searchInput"
+                type="search"
+                placeholder="Title or memento..."
+                value="${escapeHtml(state.searchQuery)}"
+              />
+            </div>
+            <div class="filter-group">
+              <label for="moodSelect">Mood:</label>
+              <select id="moodSelect">
+                <option value="All" ${state.moodFilter === "All" ? "selected" : ""}>All</option>
+                <option value="calm" ${state.moodFilter === "calm" ? "selected" : ""}>calm</option>
+                <option value="reflective" ${state.moodFilter === "reflective" ? "selected" : ""}>reflective</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <button
+                id="under20Btn"
+                type="button"
+                class="toggle-btn ${state.under20Only ? "active" : ""}"
+                aria-pressed="${state.under20Only}"
+              >
+                ${state.under20Only ? "Under 20 min" : "All lengths"}
+              </button>
+            </div>
+          </section>
+
+          <section class="story-list" aria-label="Filtered stories">
+            ${
+              filtered.length === 0
+                ? `
+                  <div class="empty-state">
+                    <p>No matching stories in sample data</p>
+                    <button id="resetFiltersBtn" type="button" class="secondary-btn">Reset filters</button>
+                  </div>
+                `
+                : filtered
+                    .map((story) => {
+                      const originText = story.story_origin || "Origin not listed in sample data";
+                      return `
+                        <article class="card">
+                          <h2 class="card-title">${escapeHtml(story.title)}</h2>
+                          <div class="meta">
+                            <span class="badge">${escapeHtml(story.mood)}</span>
+                            <span>${escapeHtml(story.duration_min)} min</span>
+                            <span>${escapeHtml(originText)}</span>
+                          </div>
+                          <div class="actions">
+                            <a class="btn-link primary-link" href="#/content/${escapeHtml(story.story_id)}">Open chapter</a>
+                            <a class="btn-link secondary-link" href="#/section">View sections</a>
+                          </div>
+                        </article>
+                      `;
+                    })
+                    .join("")
+            }
+          </section>
+        </section>
+      `;
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        render();
+      });
+
+      document.getElementById("moodSelect").addEventListener("change", (e) => {
+        state.moodFilter = e.target.value;
+        render();
+      });
+
+      document.getElementById("under20Btn").addEventListener("click", () => {
+        state.under20Only = !state.under20Only;
+        render();
+      });
+
+      const resetBtn = document.getElementById("resetFiltersBtn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          state.moodFilter = "All";
+          state.under20Only = false;
+          state.searchQuery = "";
+          render();
+        });
+      }
+    }
+
+    function renderContentPage(app) {
+      const story = stories.find((s) => s.story_id === state.activeStoryId) || stories[0];
+      const originText = story.story_origin || "Origin not listed in sample data";
+      const bothPlaced = state.placedMementos.m1 && state.placedMementos.m2;
+
+      if (state.chapterFinished) {
+        app.innerHTML = `
+          <section class="page-section" aria-label="Closing view">
+            <article class="card">
+              <h2 class="card-title">${escapeHtml(story.title)}</h2>
+              <p class="closing-note">${escapeHtml(story.closing_note)}</p>
+              <div class="actions">
+                <a class="btn-link primary-link" href="#/filter">Back to Filter page</a>
+                <a class="btn-link secondary-link" href="#/section">Go to Section page</a>
+                <a class="btn-link secondary-link" href="#/home">Homepage</a>
+              </div>
+            </article>
+          </section>
+        `;
+        return;
+      }
+
+      app.innerHTML = `
+        <section class="page-section" aria-label="Content page">
+          <article class="card">
+            <h2 class="card-title">${escapeHtml(story.title)}</h2>
+            <div class="meta">
+              <span class="badge">${escapeHtml(story.mood)}</span>
+              <span>${escapeHtml(story.duration_min)} min</span>
+              <span>${escapeHtml(originText)}</span>
+            </div>
+
+            <div class="mementos">
+              <button
+                id="memento1Btn"
+                type="button"
+                class="memento-btn ${state.placedMementos.m1 ? "placed" : ""}"
+              >
+                <strong>${escapeHtml(story.memento_1)}</strong>
+                <span class="memento-status">
+                  ${state.placedMementos.m1 ? "Placed" : "Tap to place memento"}
+                </span>
+              </button>
+
+              <button
+                id="memento2Btn"
+                type="button"
+                class="memento-btn ${state.placedMementos.m2 ? "placed" : ""}"
+              >
+                <strong>${escapeHtml(story.memento_2)}</strong>
+                <span class="memento-status">
+                  ${state.placedMementos.m2 ? "Placed" : "Tap to place memento"}
+                </span>
+              </button>
+            </div>
+
+            ${
+              bothPlaced
+                ? `<div class="reflection-box">${escapeHtml(story.reflection)}</div>`
+                : ""
+            }
+
+            ${
+              state.warningMessage
+                ? `<div class="notice" role="alert">${escapeHtml(state.warningMessage)}</div>`
+                : ""
+            }
+
+            <div class="actions">
+              <button id="finishChapterBtn" type="button" class="primary-btn">Finish chapter</button>
+              <a class="btn-link secondary-link" href="#/filter">Back to Filter page</a>
+              <a class="btn-link secondary-link" href="#/section">Section page</a>
+            </div>
+          </article>
+        </section>
+      `;
+
+      document.getElementById("memento1Btn").addEventListener("click", () => {
+        state.placedMementos.m1 = true;
+        state.warningMessage = "";
+        render();
+      });
+
+      document.getElementById("memento2Btn").addEventListener("click", () => {
+        state.placedMementos.m2 = true;
+        state.warningMessage = "";
+        render();
+      });
+
+      document.getElementById("finishChapterBtn").addEventListener("click", () => {
+        if (!state.placedMementos.m1 || !state.placedMementos.m2) {
+          state.warningMessage = "Place both memory mementos first.";
+          render();
+          return;
+        }
+        state.warningMessage = "";
+        state.chapterFinished = true;
+        render();
+      });
+    }
+
+    function renderSectionPage(app) {
+      const quickCalm = stories.filter((s) => s.mood === "calm" && s.duration_min <= 20);
+      const reflectiveChapters = stories.filter((s) => s.mood === "reflective");
+
+      const renderGroupCard = (title, desc, list) => `
+        <article class="card">
+          <h2 class="card-title">${escapeHtml(title)}</h2>
+          <p class="card-sub">${escapeHtml(desc)}</p>
+          <div class="story-list">
+            ${list
+              .map(
+                (s) => `
+                  <div class="meta">
+                    <strong>${escapeHtml(s.title)}</strong>
+                    <span>(${escapeHtml(s.duration_min)} min · ${escapeHtml(s.mood)})</span>
+                    <a href="#/content/${escapeHtml(s.story_id)}">Open content</a>
+                  </div>
+                `
+              )
+              .join("")}
+          </div>
+        </article>
+      `;
+
+      app.innerHTML = `
+        <section class="page-section" aria-label="Section page">
+          ${renderGroupCard(
+            "Section A: Calm & Under 20 Minutes",
+            "Short, low-effort chapters suited for winding down late at night.",
+            quickCalm
+          )}
+          ${renderGroupCard(
+            "Section B: Reflective Night Chapters",
+            "Quiet chapters for slower contemplation before sleep.",
+            reflectiveChapters
+          )}
+          <article class="card">
+            <h2 class="card-title">Explore across pages</h2>
+            <div class="actions">
+              <a class="btn-link primary-link" href="#/filter">Go to Filter page</a>
+              <a class="btn-link secondary-link" href="#/home">Return to Homepage</a>
+              <a class="btn-link secondary-link" href="#/content/MJ01">Open MJ01 Content page</a>
+            </div>
+          </article>
+        </section>
+      `;
+    }
+
+    function render() {
+      parseHash();
+      updateNavActive();
+      const app = document.getElementById("app");
+
+      if (state.routePage === "home") {
+        renderHomePage(app);
+      } else if (state.routePage === "filter") {
+        renderFilterPage(app);
+      } else if (state.routePage === "content") {
+        renderContentPage(app);
+      } else if (state.routePage === "section") {
+        renderSectionPage(app);
+      }
+    }
+
+    window.addEventListener("hashchange", render);
+    render();
+  </script>
+</body>
+</html>
