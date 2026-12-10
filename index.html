@@ -1,841 +1,359 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-TW">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Memory Journal — Release One</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Late Train From Taipei｜深夜末班車</title>
   <style>
     :root {
-      --bg-top: #f7f3ec;
-      --bg-bottom: #ece8f3;
-      --surface: #fffdf9;
-      --surface-warm: #f8f2e8;
-      --surface-mint: #e8f1ec;
-      --surface-lavender: #efecf7;
-      --text: #2e2b29;
-      --muted: #6a645f;
-      --accent: #5e7368;
-      --accent-deep: #46594f;
-      --border: #e3dcd0;
-      --warn-bg: #fdf1e2;
-      --warn-text: #7a4b12;
-      --shadow: 0 8px 24px rgba(58, 50, 44, 0.05);
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --border: #334155;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      margin: 0;
-      padding: 28px 16px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.8;
+      display: flex;
+      justify-content: center;
       min-height: 100vh;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
-      color: var(--text);
-      font-family: "Georgia", "Noto Serif TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      line-height: 1.7;
+      padding: 20px;
     }
 
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-    }
-
-    header.site-header {
-      background: var(--surface);
+    #game-container {
+      width: 100%;
+      max-width: 680px;
+      background-color: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px 22px;
-      margin-bottom: 18px;
-      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    .brand-row {
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 6px;
     }
 
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: var(--surface-lavender);
-      border: 1px solid #dcd5ee;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
+    .title { font-size: 1.25rem; font-weight: 700; color: var(--accent); letter-spacing: 0.05em; }
+    .meta { font-size: 0.85rem; color: var(--text-muted); }
+
+    #story-area {
+      flex-grow: 1;
+      margin-bottom: 24px;
+      animation: fadeIn 0.6s ease;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 1.5rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .subtitle {
-      margin: 0 0 14px;
-      color: var(--muted);
-      font-size: 0.95rem;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    nav.site-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    .nav-link {
+    .chapter-tag {
       display: inline-block;
-      padding: 7px 13px;
+      font-size: 0.8rem;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent);
+      padding: 4px 10px;
       border-radius: 999px;
-      text-decoration: none;
-      font-size: 0.88rem;
-      color: var(--text);
-      background: var(--surface-warm);
-      border: 1px solid var(--border);
-      transition: all 0.18s ease;
+      margin-bottom: 12px;
     }
 
-    .nav-link:hover {
-      border-color: var(--accent);
-      background: var(--surface-mint);
+    .story-text p {
+      margin-bottom: 16px;
+      font-size: 1.05rem;
+      color: #e2e8f0;
     }
 
-    .nav-link.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-      font-weight: 500;
+    .dialogue {
+      border-left: 3px solid var(--accent);
+      padding-left: 14px;
+      color: #cbd5e1;
+      font-style: italic;
+      margin: 16px 0;
     }
 
-    .page-section {
+    /* 互動道具區 */
+    .items-grid {
       display: grid;
-      gap: 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
     }
 
-    .card {
-      background: var(--surface);
+    .item-card {
+      background: #0f172a;
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px 22px;
-      box-shadow: var(--shadow);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
 
-    .hero-card {
-      background: linear-gradient(145deg, #fffdf9 0%, #f5f2fa 100%);
-      border-color: #dfd8ea;
+    .item-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
     }
 
-    .card-title {
-      margin: 0 0 8px;
-      font-size: 1.2rem;
-      font-weight: 600;
-      font-family: "Georgia", "Noto Serif TC", serif;
-      color: var(--text);
+    .item-icon { font-size: 2rem; margin-bottom: 8px; display: block; }
+    .item-name { font-size: 0.95rem; font-weight: 600; color: var(--text-main); }
+    .item-desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* 拼圖小遊戲區 */
+    #puzzle-container {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+      text-align: center;
     }
 
-    .card-sub {
-      margin: 0 0 14px;
-      color: var(--muted);
-      font-size: 0.94rem;
+    .puzzle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 90px);
+      grid-template-rows: repeat(3, 90px);
+      gap: 4px;
+      justify-content: center;
+      margin: 16px auto;
     }
 
-    .meta {
+    .puzzle-piece {
+      width: 90px;
+      height: 90px;
+      border-radius: 6px;
+      cursor: pointer;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px 12px;
       align-items: center;
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin-bottom: 14px;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.1rem;
+      user-select: none;
+      transition: transform 0.15s, border 0.15s;
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .puzzle-piece.selected {
+      border-color: #38bdf8;
+      transform: scale(0.95);
+    }
+
+    /* 選項按鈕區 */
+    #choices-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+
+    .choice-btn {
+      background-color: #273549;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 14px 18px;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .choice-btn:hover {
+      background-color: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+      border-color: var(--accent);
+    }
+
+    .status-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
     }
 
     .badge {
-      background: var(--surface-mint);
-      color: var(--accent-deep);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-weight: 500;
-    }
-
-    .badge.reflective {
-      background: var(--surface-lavender);
-      color: #4b4368;
-    }
-
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px 16px;
-      align-items: center;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .filter-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.9rem;
-    }
-
-    select,
-    input[type="search"],
-    button {
-      font: inherit;
-      border-radius: 10px;
-    }
-
-    select,
-    input[type="search"] {
-      padding: 7px 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-warm);
-      color: var(--text);
-    }
-
-    input[type="search"] {
-      min-width: 190px;
-    }
-
-    button,
-    a.btn-link {
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
-    }
-
-    button:active,
-    a.btn-link:active {
-      transform: scale(0.99);
-    }
-
-    .toggle-btn {
-      padding: 7px 13px;
-      border: 1px solid var(--border);
-      background: var(--surface-warm);
-      color: var(--text);
-    }
-
-    .toggle-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .primary-btn,
-    a.primary-link {
-      padding: 9px 16px;
-      border: none;
-      background: var(--accent);
-      color: #ffffff;
-      font-weight: 500;
-      font-size: 0.9rem;
-    }
-
-    .primary-btn:hover,
-    a.primary-link:hover {
-      background: var(--accent-deep);
-    }
-
-    .secondary-btn,
-    a.secondary-link {
-      padding: 9px 15px;
-      border: 1px solid var(--border);
-      background: var(--surface-warm);
-      color: var(--text);
-      font-size: 0.9rem;
-    }
-
-    .secondary-btn:hover,
-    a.secondary-link:hover {
-      background: var(--surface-mint);
-    }
-
-    .story-list {
-      display: grid;
-      gap: 12px;
-    }
-
-    .story-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: var(--surface-warm);
+      background: #0f172a;
+      padding: 3px 8px;
+      border-radius: 6px;
       border: 1px solid var(--border);
     }
 
-    .empty-state {
-      text-align: center;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 28px 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .mementos {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 12px;
-      margin: 16px 0;
-    }
-
-    .memento-btn {
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      padding: 15px 16px;
-      border: 1.5px solid var(--border);
-      background: var(--surface-warm);
-      color: var(--text);
-      border-radius: 14px;
-    }
-
-    .memento-btn:hover {
-      border-color: var(--accent);
-    }
-
-    .memento-btn.placed {
-      background: var(--surface-mint);
-      border-color: var(--accent);
-    }
-
-    .memento-top {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-    }
-
-    .memento-status {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-
-    .memento-btn.placed .memento-status {
-      color: var(--accent-deep);
-      font-weight: 500;
-    }
-
-    .reflection-box {
-      background: linear-gradient(135deg, var(--surface-mint) 0%, var(--surface-lavender) 100%);
-      border-left: 4px solid var(--accent);
-      padding: 15px 18px;
-      border-radius: 12px;
-      margin: 16px 0;
-      font-family: "Georgia", "Noto Serif TC", serif;
-      font-style: italic;
-      color: var(--text);
-    }
-
-    .notice {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border: 1px solid #f0d7b5;
-      padding: 11px 14px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      margin: 14px 0;
-    }
-
-    .actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-      flex-wrap: wrap;
-    }
-
-    .closing-note {
-      font-size: 1.08rem;
-      font-family: "Georgia", "Noto Serif TC", serif;
-      color: var(--text);
-      background: var(--surface-warm);
-      padding: 16px 18px;
-      border-radius: 12px;
-      margin: 14px 0 18px;
-    }
-
-    footer.page-footer {
-      margin-top: 24px;
-      padding: 14px 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px 16px;
-      align-items: center;
-      font-size: 0.88rem;
-      color: var(--muted);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    footer.page-footer a {
-      color: var(--accent-deep);
-      text-decoration: none;
-      font-weight: 500;
-    }
-
-    footer.page-footer a:hover {
-      text-decoration: underline;
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="site-header">
-      <div class="brand-row">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#534975" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-          </svg>
-        </div>
-        <h1>Memory Journal — Release One</h1>
-      </div>
-      <p class="subtitle">Calm stories for tired nights</p>
-      <nav class="site-nav" aria-label="Primary pages">
-        <a id="nav-home" class="nav-link" href="#/home">Homepage</a>
-        <a id="nav-filter" class="nav-link" href="#/filter">Filter page</a>
-        <a id="nav-content" class="nav-link" href="#/content/MJ01">Content page</a>
-        <a id="nav-section" class="nav-link" href="#/section">Section page</a>
-      </nav>
-    </header>
 
-    <main id="app"></main>
+<div id="game-container">
+  <header>
+    <div class="title">Late Train From Taipei</div>
+    <div class="meta" id="time-display">23:18 台北車站發車</div>
+  </header>
 
-    <footer class="page-footer" aria-label="Cross-page links">
-      <span>Pages:</span>
-      <a href="#/home">Homepage</a>
-      <a href="#/filter">Filter page</a>
-      <a href="#/content/MJ01">Content page (MJ01)</a>
-      <a href="#/section">Section page</a>
-    </footer>
-  </div>
+  <div id="story-area"></div>
+  <div id="choices-area"></div>
+  <div class="status-bar" id="status-bar"></div>
+</div>
 
-  <script>
-    const RAW_CSV = `story_id,title,duration_min,mood,story_origin,memento_1,memento_2,reflection,closing_note
-MJ01,Late Train From Taipei,15,calm,Adapted from real life submission,Faded train ticket,Handwritten station note,Leaving late does not mean falling behind.,Put the phone down when you are ready and rest well.
-MJ02,Postcard From the Coast,18,calm,Adapted from real life submission,Salt-stained postcard,Shell key ring,Quiet sea air clears what noisy rooms crowd.,Let tonight be slow and unhurried.
-MJ03,The Last Lamp on the Desk,12,calm,Adapted from real life submission,Cold mug of tea,Folded sticky note,Closing the laptop is allowed even when tasks remain.,You have done enough for today.
-MJ04,Rain on the Balcony,20,reflective,Adapted from real life submission,Wet umbrella tag,Old cassette tape,Some doubts settle just by waiting through the rain.,Breathe gently before turning off the light.
-MJ05,Sunday Morning Bakery,16,calm,Adapted from real life submission,Paper bread bag,Receipt with a doodle,Small warm habits can anchor a heavy week.,Take a quiet breath into tomorrow.
-MJ06,A Letter Left Unsent,24,reflective,Adapted from real life submission,Stamped envelope,Pressed ginkgo leaf,Not every goodbye needs a dramatic speech.,Carry only what feels light tonight.
-MJ07,Night Shift Bus Stop,14,calm,Adapted from real life submission,Bus pass card,Earphone pouch,A ten-minute pause can separate work from home.,Rest your eyes whenever you feel ready.
-MJ08,Moving Boxes in Spring,22,reflective,Adapted from real life submission,Tape roll,Small ceramic cup,Starting over can be quiet and steady.,May your sleep be calm and deep.`;
+<script>
+  // 遊戲狀態管理
+  const state = {
+    memoriesUnlocked: [],
+    warmth: 0,
+    currentScene: 'start'
+  };
 
-    function parseSampleCSV(csvText) {
-      const lines = csvText.trim().split("\n");
-      const headers = lines[0].split(",");
-      return lines.slice(1).map((line) => {
-        const values = line.split(",");
-        const row = {};
-        headers.forEach((h, idx) => {
-          row[h.trim()] = (values[idx] || "").trim();
-        });
-        row.duration_min = Number(row.duration_min);
-        return row;
-      });
-    }
+  // 劇本與節點資料庫（可自由擴充更多章節與分支）
+  const scenes = {
+    start: {
+      tag: '序章｜23:18 區間車第 4 車廂',
+      time: '23:18 台北車站發車',
+      text: [
+        '週五深夜的台北車站月台，剛下過一場細雨，空氣裡混雜著潮濕的柏油味與便利商店關東煮的熱氣。',
+        '你提著微沉的背包走進末班區間車，車廂裡的人不多，日光燈管在車窗上投射出略顯疲憊的倒影。這半年在台北工作，每天像陀螺一樣轉，今天好不容易請了特休準備回老家過週末。',
+        '列車緩緩駛離地下隧道，窗外換成了基隆河岸零星的路燈。你靠在冰涼的玻璃窗邊，低頭翻了翻隨身背包——裡面有幾樣這幾天一直帶在身上的東西。'
+      ],
+      items: [
+        { id: 'ticket', icon: '🎫', name: '皺摺的舊車票', desc: '夾在筆記本裡的一張橘色硬票', next: 'branch_ticket' },
+        { id: 'photo', icon: '📷', name: '拍立得照片', desc: '去年秋天在陽明山拍的合照', next: 'branch_photo' },
+        { id: 'bento', icon: '🍱', name: '微溫的便當盒', desc: '剛才在北車月台順手買的鐵路便當', next: 'branch_bento' }
+      ],
+      choices: [
+        { text: '閉上眼睛休息一會兒，聽著鐵軌聲放空', next: 'chapter2_sleep' }
+      ]
+    },
 
-    const stories = parseSampleCSV(RAW_CSV);
+    // --- 分支一：車票線 ---
+    branch_ticket: {
+      tag: '記憶碎片 I｜未說出口的承諾',
+      time: '23:26 松山站通過',
+      text: [
+        '你從筆記本夾層抽出那張已經有些褪色的橘色自強號車票。背面的原子筆字跡有點暈開，寫著：「下次換我請你吃海鮮」。',
+        '那是三年前大學剛畢業時，你跟當時的室友阿哲一起去花蓮旅行留下的。後來你們各自進了不同的公司，一個在內湖加班、一個在竹科輪班，說好「下個月一定約」的飯局，一拖就是兩年。',
+        '就在這時，手機螢幕突然亮了一下，是阿哲傳來的訊息：「喂，你今天是不是休假？我剛好在你們老家那站附近出差，要不要出來吃個宵夜？」'
+      ],
+      onEnter: () => { addMemory('舊車票的約定'); state.warmth += 1; },
+      choices: [
+        { text: '立刻回覆：「太巧了吧！我現在就在回家的末班車上！」', next: 'ticket_reunion' },
+        { text: '有些猶豫，怕太晚打擾他工作', next: 'ticket_hesitate' }
+      ]
+    },
+    ticket_reunion: {
+      tag: '記憶碎片 I｜深夜熱炒店',
+      time: '23:34 南港站進站',
+      text: [
+        '訊息剛送出不到十秒，對方就顯示「正在輸入中」。',
+        '<div class="dialogue">「我就知道！車站後站那家炒飯還開著，我先幫你點一盤蝦仁蛋炒飯加辣，慢慢來不急。」</div>',
+        '看著那行字，你突然覺得肩膀上的酸痛好像消散了一大半。原來真正的朋友之間，根本不需要什麼隆重的開場白，只要一句「老地方見」，就能把空白的兩年瞬間接起來。'
+      ],
+      onEnter: () => { state.warmth += 2; },
+      choices: [
+        { text: '收起手機，看看背包裡還有沒有其他東西', next: 'hub_return' },
+        { text: '望向窗外越來越熟悉的街景，準備進入下一段旅程', next: 'chapter2_crossroad' }
+      ]
+    },
+    ticket_hesitate: {
+      tag: '記憶碎片 I｜不客氣的默契',
+      time: '23:34 南港站進站',
+      text: [
+        '你打了「會不會太晚影響你休息？」又刪掉。還沒想好怎麼回，阿哲的語音訊息直接跳了出來。',
+        '<div class="dialogue">「少囉嗦，我旅館就在車站對面，一個人吃宵夜很無聊，快點過來陪我分攤熱量。」</div>',
+        '你忍不住笑出聲，引來斜對面乘客好奇的一瞥。那種被人理所當然需要著的感覺，讓人心裡暖烘烘的。'
+      ],
+      onEnter: () => { state.warmth += 2; },
+      choices: [
+        { text: '繼續翻看背包裡的其他物品', next: 'hub_return' },
+        { text: '望向窗外，列車正駛過河面鐵橋', next: 'chapter2_crossroad' }
+      ]
+    },
 
-    const state = {
-      routePage: "home",
-      moodFilter: "All",
-      under20Only: false,
-      searchQuery: "",
-      activeStoryId: "MJ01",
-      placedMementos: { m1: false, m2: false },
-      warningMessage: "",
-      chapterFinished: false
-    };
+    // --- 分支二：照片線（包含拼圖解謎） ---
+    branch_photo: {
+      tag: '記憶碎片 II｜模糊的畫面',
+      time: '23:28 汐科站通過',
+      text: [
+        '你拿起那張放在皮夾透明夾層裡的拍立得。因為放了太久，加上前幾天淋到雨，相紙邊緣有些受潮，畫面記憶也跟著變得零碎。',
+        '試著把這張照片的記憶片段重新拼湊完整吧（點擊兩個格子交換位置，還原 1 到 9 的順序）：'
+      ],
+      puzzle: {
+        title: '記憶拼圖：陽明山的秋風',
+        colors: ['#334155', '#475569', '#64748b', '#0284c7', '#0369a1', '#075985', '#d97706', '#b45309', '#92400e'],
+        labels: ['山霧', '芒草', '微光', '相機', '笑聲', '熱茶', '夕陽', '背影', '歸途'],
+        nextScene: 'photo_solved'
+      },
+      choices: [
+        { text: '暫時想不起來，先把照片收進皮夾', next: 'hub_return' }
+      ]
+    },
+    photo_solved: {
+      tag: '記憶碎片 II｜想起來了',
+      time: '23:38 汐止站停靠',
+      text: [
+        '拼圖完成的瞬間，那天傍晚的山風彷彿又吹了過來。',
+        '照片裡並不是什麼風景名勝，而是去年你剛搬到台北、因為工作不順躲在租屋處哭時，妹妹特地搭客運上來找你，硬拉著你去陽明山看夜景時拍的。',
+        '那時她買了一杯超商熱美式塞進你手裡，笨拙地說：「台北的風很大，但你比風還硬啦。」'
+      ],
+      onEnter: () => { addMemory('陽明山的熱美式'); state.warmth += 2; },
+      choices: [
+        { text: '傳張貼圖給妹妹，跟她說你快到家了', next: 'chapter2_crossroad' },
+        { text: '回到背包看看其他物品', next: 'hub_return' }
+      ]
+    },
 
-    function parseHash() {
-      const hash = window.location.hash || "#/home";
-      const clean = hash.replace(/^#/, "");
-      const parts = clean.split("/").filter(Boolean);
-      const page = parts[0] || "home";
+    // --- 分支三：便當盒線 ---
+    branch_bento: {
+      tag: '記憶碎片 III｜鄰座的溫度',
+      time: '23:30 列車行駛中',
+      text: [
+        '你打開袋子，發現剛才在月台買排骨便當時，店員阿姨多塞了一顆滷蛋跟一包熱湯在裡面，上面貼著一張小小的黃色便利貼：「這麼晚才下班辛苦了，趁熱吃喔！」',
+        '這時，坐在你旁邊的一位提著菜籃的老奶奶不小心打翻了保溫瓶，溫水洒了一地。'
+      ],
+      choices: [
+        { text: '遞出隨身攜帶的衛生紙，順手幫奶奶把瓶蓋擰緊', next: 'bento_help' },
+        { text: '默默把腳往旁邊挪開，繼續低頭吃便當', next: 'chapter2_crossroad' }
+      ]
+    },
+    bento_help: {
+      tag: '記憶碎片 III｜兩顆橘子',
+      time: '23:41 百福站通過',
+      text: [
+        '老奶奶連忙道謝，從菜籃裡摸出兩顆黃澄澄的橘子硬塞到你手裡：「年輕人這麼晚還在外面跑，這個很甜，帶在路上吃。」',
+        '橘子皮上還帶著一點果園泥土的清香。你道了謝，把橘子放進口袋，原本微涼的手心突然有了重量與溫度。'
+      ],
+      onEnter: () => { addMemory('奶奶的兩顆橘子'); state.warmth += 2; },
+      choices: [
+        { text: '繼續整理思緒，準備迎接終點站', next: 'chapter2_crossroad' }
+      ]
+    },
 
-      if (page === "content") {
-        const targetId = parts[1] || state.activeStoryId || "MJ01";
-        if (state.activeStoryId !== targetId) {
-          state.placedMementos = { m1: false, m2: false };
-          state.warningMessage = "";
-          state.chapterFinished = false;
-        }
-        state.activeStoryId = targetId;
-        state.routePage = "content";
-      } else if (page === "filter" || page === "section" || page === "home") {
-        state.routePage = page;
-      } else {
-        state.routePage = "home";
-      }
-    }
-
-    function getFilteredStories() {
-      const q = state.searchQuery.trim().toLowerCase();
-      return stories.filter((story) => {
-        const moodOk = state.moodFilter === "All" || story.mood === state.moodFilter;
-        const lengthOk = !state.under20Only || story.duration_min <= 20;
-        const searchOk =
-          !q ||
-          story.title.toLowerCase().includes(q) ||
-          story.memento_1.toLowerCase().includes(q) ||
-          story.memento_2.toLowerCase().includes(q) ||
-          story.mood.toLowerCase().includes(q);
-        return moodOk && lengthOk && searchOk;
-      });
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function moodBadgeClass(mood) {
-      return mood === "reflective" ? "badge reflective" : "badge";
-    }
-
-    function mementoIconSvg(placed) {
-      if (placed) {
-        return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#46594f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
-      }
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6a645f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle></svg>`;
-    }
-
-    function updateNavActive() {
-      ["home", "filter", "content", "section"].forEach((p) => {
-        const el = document.getElementById(`nav-${p}`);
-        if (el) {
-          el.classList.toggle("active", state.routePage === p);
-        }
-      });
-    }
-
-    function renderHomePage(app) {
-      app.innerHTML = `
-        <section class="page-section" aria-label="Homepage">
-          <article class="card hero-card">
-            <h2 class="card-title">A quiet wind-down after a long day</h2>
-            <p class="card-sub">
-              Designed for tired nights around 10:30 PM when you want a calm, real-life story chapter under 20 minutes with zero timers, zero rankings, and no forum drama.
-            </p>
-            <div class="actions">
-              <a class="btn-link primary-link" href="#/filter">Go to Filter page</a>
-              <a class="btn-link secondary-link" href="#/content/MJ01">Open first story (MJ01)</a>
-              <a class="btn-link secondary-link" href="#/section">Browse Section page</a>
-            </div>
-          </article>
-
-          <article class="card">
-            <h3 class="card-title">Featured chapter in sample data</h3>
-            <div class="meta">
-              <span class="badge">calm</span>
-              <span>15 min</span>
-              <span>Adapted from real life submission</span>
-            </div>
-            <p class="card-sub">
-              Start with <strong>Late Train From Taipei</strong> and tap its two memory mementos at your own pace.
-            </p>
-            <a class="btn-link secondary-link" href="#/content/MJ01">Read &amp; piece MJ01</a>
-          </article>
-        </section>
-      `;
-    }
-
-    function renderFilterPage(app) {
-      const filtered = getFilteredStories();
-      app.innerHTML = `
-        <section class="page-section" aria-label="Filter page">
-          <section class="filters" aria-label="Story search and filters">
-            <div class="filter-group">
-              <label for="searchInput">Search:</label>
-              <input
-                id="searchInput"
-                type="search"
-                placeholder="Title or memento..."
-                value="${escapeHtml(state.searchQuery)}"
-              />
-            </div>
-            <div class="filter-group">
-              <label for="moodSelect">Mood:</label>
-              <select id="moodSelect">
-                <option value="All" ${state.moodFilter === "All" ? "selected" : ""}>All</option>
-                <option value="calm" ${state.moodFilter === "calm" ? "selected" : ""}>calm</option>
-                <option value="reflective" ${state.moodFilter === "reflective" ? "selected" : ""}>reflective</option>
-              </select>
-            </div>
-            <div class="filter-group">
-              <button
-                id="under20Btn"
-                type="button"
-                class="toggle-btn ${state.under20Only ? "active" : ""}"
-                aria-pressed="${state.under20Only}"
-              >
-                ${state.under20Only ? "Under 20 min" : "All lengths"}
-              </button>
-            </div>
-          </section>
-
-          <section class="story-list" aria-label="Filtered stories">
-            ${
-              filtered.length === 0
-                ? `
-                  <div class="empty-state">
-                    <p>No matching stories in sample data</p>
-                    <button id="resetFiltersBtn" type="button" class="secondary-btn">Reset filters</button>
-                  </div>
-                `
-                : filtered
-                    .map((story) => {
-                      const originText = story.story_origin || "Origin not listed in sample data";
-                      return `
-                        <article class="card">
-                          <h2 class="card-title">${escapeHtml(story.title)}</h2>
-                          <div class="meta">
-                            <span class="${moodBadgeClass(story.mood)}">${escapeHtml(story.mood)}</span>
-                            <span>${escapeHtml(story.duration_min)} min</span>
-                            <span>${escapeHtml(originText)}</span>
-                          </div>
-                          <div class="actions">
-                            <a class="btn-link primary-link" href="#/content/${escapeHtml(story.story_id)}">Open chapter</a>
-                            <a class="btn-link secondary-link" href="#/section">View sections</a>
-                          </div>
-                        </article>
-                      `;
-                    })
-                    .join("")
-            }
-          </section>
-        </section>
-      `;
-
-      document.getElementById("searchInput").addEventListener("input", (e) => {
-        state.searchQuery = e.target.value;
-        render();
-      });
-
-      document.getElementById("moodSelect").addEventListener("change", (e) => {
-        state.moodFilter = e.target.value;
-        render();
-      });
-
-      document.getElementById("under20Btn").addEventListener("click", () => {
-        state.under20Only = !state.under20Only;
-        render();
-      });
-
-      const resetBtn = document.getElementById("resetFiltersBtn");
-      if (resetBtn) {
-        resetBtn.addEventListener("click", () => {
-          state.moodFilter = "All";
-          state.under20Only = false;
-          state.searchQuery = "";
-          render();
-        });
-      }
-    }
-
-    function renderContentPage(app) {
-      const story = stories.find((s) => s.story_id === state.activeStoryId) || stories[0];
-      const originText = story.story_origin || "Origin not listed in sample data";
-      const bothPlaced = state.placedMementos.m1 && state.placedMementos.m2;
-
-      if (state.chapterFinished) {
-        app.innerHTML = `
-          <section class="page-section" aria-label="Closing view">
-            <article class="card">
-              <h2 class="card-title">${escapeHtml(story.title)}</h2>
-              <p class="closing-note">${escapeHtml(story.closing_note)}</p>
-              <div class="actions">
-                <a class="btn-link primary-link" href="#/filter">Back to Filter page</a>
-                <a class="btn-link secondary-link" href="#/section">Go to Section page</a>
-                <a class="btn-link secondary-link" href="#/home">Homepage</a>
-              </div>
-            </article>
-          </section>
-        `;
-        return;
-      }
-
-      app.innerHTML = `
-        <section class="page-section" aria-label="Content page">
-          <article class="card">
-            <h2 class="card-title">${escapeHtml(story.title)}</h2>
-            <div class="meta">
-              <span class="${moodBadgeClass(story.mood)}">${escapeHtml(story.mood)}</span>
-              <span>${escapeHtml(story.duration_min)} min</span>
-              <span>${escapeHtml(originText)}</span>
-            </div>
-
-            <div class="mementos">
-              <button
-                id="memento1Btn"
-                type="button"
-                class="memento-btn ${state.placedMementos.m1 ? "placed" : ""}"
-              >
-                <span class="memento-top">
-                  ${mementoIconSvg(state.placedMementos.m1)}
-                  <strong>${escapeHtml(story.memento_1)}</strong>
-                </span>
-                <span class="memento-status">
-                  ${state.placedMementos.m1 ? "Placed" : "Tap to place memento"}
-                </span>
-              </button>
-
-              <button
-                id="memento2Btn"
-                type="button"
-                class="memento-btn ${state.placedMementos.m2 ? "placed" : ""}"
-              >
-                <span class="memento-top">
-                  ${mementoIconSvg(state.placedMementos.m2)}
-                  <strong>${escapeHtml(story.memento_2)}</strong>
-                </span>
-                <span class="memento-status">
-                  ${state.placedMementos.m2 ? "Placed" : "Tap to place memento"}
-                </span>
-              </button>
-            </div>
-
-            ${
-              bothPlaced
-                ? `<div class="reflection-box">${escapeHtml(story.reflection)}</div>`
-                : ""
-            }
-
-            ${
-              state.warningMessage
-                ? `<div class="notice" role="alert">${escapeHtml(state.warningMessage)}</div>`
-                : ""
-            }
-
-            <div class="actions">
-              <button id="finishChapterBtn" type="button" class="primary-btn">Finish chapter</button>
-              <a class="btn-link secondary-link" href="#/filter">Back to Filter page</a>
-              <a class="btn-link secondary-link" href="#/section">Section page</a>
-            </div>
-          </article>
-        </section>
-      `;
-
-      document.getElementById("memento1Btn").addEventListener("click", () => {
-        state.placedMementos.m1 = true;
-        state.warningMessage = "";
-        render();
-      });
-
-      document.getElementById("memento2Btn").addEventListener("click", () => {
-        state.placedMementos.m2 = true;
-        state.warningMessage = "";
-        render();
-      });
-
-      document.getElementById("finishChapterBtn").addEventListener("click", () => {
-        if (!state.placedMementos.m1 || !state.placedMementos.m2) {
-          state.warningMessage = "Place both memory mementos first.";
-          render();
-          return;
-        }
-        state.warningMessage = "";
-        state.chapterFinished = true;
-        render();
-      });
-    }
-
-    function renderSectionPage(app) {
-      const quickCalm = stories.filter((s) => s.mood === "calm" && s.duration_min <= 20);
-      const reflectiveChapters = stories.filter((s) => s.mood === "reflective");
-
-      const renderGroupCard = (title, desc, list) => `
-        <article class="card">
-          <h2 class="card-title">${escapeHtml(title)}</h2>
-          <p class="card-sub">${escapeHtml(desc)}</p>
-          <div class="story-list">
-            ${list
-              .map(
-                (s) => `
-                  <div class="story-row">
-                    <div>
-                      <strong>${escapeHtml(s.title)}</strong>
-                      <span class="card-sub"> · ${escapeHtml(s.duration_min)} min · ${escapeHtml(s.mood)}</span>
-                    </div>
-                    <a class="btn-link secondary-link" href="#/content/${escapeHtml(s.story_id)}">Open content</a>
-                  </div>
-                `
-              )
-              .join("")}
-          </div>
-        </article>
-      `;
-
-      app.innerHTML = `
-        <section class="page-section" aria-label="Section page">
-          ${renderGroupCard(
-            "Section A: Calm & Under 20 Minutes",
-            "Short, low-effort chapters suited for winding down late at night.",
-            quickCalm
-          )}
-          ${renderGroupCard(
-            "Section B: Reflective Night Chapters",
-            "Quiet chapters for slower contemplation before sleep.",
-            reflectiveChapters
-          )}
-          <article class="card">
-            <h2 class="card-title">Explore across pages</h2>
-            <div class="actions">
-              <a class="btn-link primary-link" href="#/filter">Go to Filter page</a>
-              <a class="btn-link secondary-link" href="#/home">Return to Homepage</a>
-              <a class="btn-link secondary-link" href="#/content/MJ01">Open MJ01 Content page</a>
-            </div>
-          </article>
-        </section>
-      `;
-    }
-
-    function render() {
-      parseHash();
-      updateNavActive();
-      const app = document.getElementById("app");
-
-      if (state.routePage === "home") {
-        renderHomePage(app);
-      } else if (state.routePage === "filter") {
-        renderFilterPage(app);
-      } else if (state.routePage === "content") {
-        renderContentPage(app);
-      } else if (state.routePage === "section") {
-        renderSectionPage(app);
-      }
-    }
-
-    window.addEventListener("hashchange", render);
-    render();
-  </script>
-</body>
-</html>
+    // --- 過渡樞紐 ---
+    hub_return: {
+      tag: '23:45 列車持續前行',
+      time: '23:45 列車行駛中',
+      text: [
+        '列車規律地發出「扣隆、扣隆」的聲響，窗外的城市燈火漸漸稀疏，取而代之的是遠處山影的輪廓。',
+        '距離終點站還有十幾分鐘，你要再看看背包裡的其他東西，還是準備下車？'
+      ],
+      items: [
+        { id: 'ticket', icon: '🎫', name: '皺摺的舊車票', desc: '夾在筆記本裡的一張橘色硬票', next: 'branch_ticket' },
+        { id: 'photo', icon: '📷', name: '拍立得照片', desc: '去年秋天在陽明山拍的合照', next: 'branch_photo' },
+        { id: 'bento', icon: '🍱', name: '微溫的便當盒', desc: '剛才在北車月台順手買的鐵路便當', next: 'branch_bento' }
